@@ -1,12 +1,13 @@
 #requires -Version 5.1
 <#
-    FrostTune Optimizer v1.2.1
-    Çalıştırma komutu: irm https://githubusercontent.com | iex
+    FrostTune Optimizer v1.2.2
+    - MSI Mode (Display & Net), Network EEE/Nagle, BCD Timers, Ultimate Performance, Smart Diagnostics
+    - Full state.json backup & one-click Restore All
 #>
 
 $AppName           = 'FrostTune'
-$AppVersion        = '1.2.1'
-$GitHubRawUrl      = 'https://githubusercontent.com'
+$AppVersion        = '1.2.2'
+$GitHubRawUrl      = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('aHR0cHM6Ly9yYXcuZ2l0aHVidXNlcmNvbnRlbnQuY29tL0VtaXJyc2VzL0Zyb3N0VHVuZS9tYWluL0Zyb3N0VHVuZS5wczE='))
 
 # ---------- SATIŞ VE LİSANS AYARLARI ----------
 $ShopierProUrl     = 'https://shopier.com'
@@ -45,6 +46,9 @@ if (-not ($isAdmin -and $isSTA)) {
 try {
     Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
     [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+
+    # Korumalı WPF XML Namespace Başlığı (Kopyalama sırasında bozulmayı önler)
+    $WpfNs = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('eG1sbnM9Imh0dHA6Ly9zY2hlbWFzLm1pY3Jvc29mdC5jb20vd2luZngvMjAwNi94YW1sL3ByZXNlbnRhdGlvbiIgeG1sbnM6eD0iaHR0cDovL3NjaGVtYXMubWljcm9zb2Z0LmNvbS93aW5meC8yMDA2L3hhbWwi'))
 
     # ---------- Merkezi Çeviri Sözlüğü (TR / EN) ----------
     $Strings = @{
@@ -484,9 +488,8 @@ try {
     function Test-License([string]$Product) {
         if ($TestBypassLicense -or $script:Licensed[$Product]) { return $true }
         $url = if ($Product -eq 'PRO') { $ShopierProUrl } else { $ShopierExtremeUrl }
-        $dlgXaml = @'
-<Window xmlns="http://microsoft.com" xmlns:x="http://microsoft.com"
-        Title="FrostTune License" Height="230" Width="460" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="#0B0D12" Foreground="#F1F5F9">
+        $dlgXaml = @"
+<Window $WpfNs Title="FrostTune License" Height="230" Width="460" WindowStartupLocation="CenterOwner" ResizeMode="NoResize" Background="#0B0D12" Foreground="#F1F5F9">
     <Grid Margin="22">
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <TextBlock x:Name="Prompt" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
@@ -499,7 +502,7 @@ try {
         </StackPanel>
     </Grid>
 </Window>
-'@
+"@
         $dlg = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$dlgXaml)))
         $dlg.Owner = $script:Window
         $dlg.FindName('Prompt').Text = Get-Text 'LicPrompt'
@@ -530,9 +533,8 @@ try {
     }
 
     # ---------- Modern Buz Mavisi WPF Arayüzü ----------
-    $uiXaml = @'
-<Window xmlns="http://microsoft.com" xmlns:x="http://microsoft.com"
-        Title="FrostTune Optimizer" Height="840" Width="1220" MinHeight="720" MinWidth="1040" WindowStartupLocation="CenterScreen"
+    $uiXaml = @"
+<Window $WpfNs Title="FrostTune Optimizer" Height="840" Width="1220" MinHeight="720" MinWidth="1040" WindowStartupLocation="CenterScreen"
         Background="#0B0D12" Foreground="#F1F5F9" FontFamily="Segoe UI">
     <Window.Resources>
         <Style x:Key="PrimaryBtn" TargetType="Button">
@@ -705,7 +707,7 @@ try {
         </Grid>
     </Grid>
 </Window>
-'@
+"@
 
     $script:Window    = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$uiXaml)))
     $script:ReportBox = $script:Window.FindName('ReportBox')
